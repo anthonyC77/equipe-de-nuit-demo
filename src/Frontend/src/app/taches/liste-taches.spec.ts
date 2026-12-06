@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ListeTaches } from './liste-taches';
+import { Tache } from './tache';
 import { API_TACHES } from './tache.service';
 
 describe('ListeTaches', () => {
@@ -43,5 +44,39 @@ describe('ListeTaches', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.vide')?.textContent).toContain('Aucune tâche');
+  });
+
+  async function afficherAvec(taches: Tache[]): Promise<string | undefined> {
+    const fixture = TestBed.createComponent(ListeTaches);
+    fixture.detectChanges();
+    http.expectOne(API_TACHES).flush(taches);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('.compteur')?.textContent?.trim();
+  }
+
+  it('affiche « 0 tâche restante » quand la liste est vide', async () => {
+    expect(await afficherAvec([])).toBe('0 tâche restante');
+  });
+
+  it('affiche « 1 tâche restante » avec une seule tâche non terminée', async () => {
+    expect(await afficherAvec([{ id: 1, titre: 'A', terminee: false }])).toBe('1 tâche restante');
+  });
+
+  it('affiche « N tâches restantes » avec plusieurs tâches non terminées', async () => {
+    const texte = await afficherAvec([
+      { id: 1, titre: 'A', terminee: false },
+      { id: 2, titre: 'B', terminee: false },
+      { id: 3, titre: 'C', terminee: true },
+    ]);
+    expect(texte).toBe('2 tâches restantes');
+  });
+
+  it('ne compte pas les tâches terminées', async () => {
+    const texte = await afficherAvec([
+      { id: 1, titre: 'A', terminee: true },
+      { id: 2, titre: 'B', terminee: true },
+    ]);
+    expect(texte).toBe('0 tâche restante');
   });
 });
