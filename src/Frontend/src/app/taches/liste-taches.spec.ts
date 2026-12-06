@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ListeTaches } from './liste-taches';
 import { Tache } from './tache';
 import { API_TACHES } from './tache.service';
@@ -78,5 +78,49 @@ describe('ListeTaches', () => {
       { id: 2, titre: 'B', terminee: true },
     ]);
     expect(texte).toBe('0 tâche restante');
+  });
+
+  function compteur(fixture: ComponentFixture<ListeTaches>): string | undefined {
+    return (fixture.nativeElement as HTMLElement).querySelector('.compteur')?.textContent?.trim();
+  }
+
+  it('met à jour le compteur après « Terminer » sans recharger la liste', async () => {
+    const fixture = TestBed.createComponent(ListeTaches);
+    fixture.detectChanges();
+    http.expectOne(API_TACHES).flush([
+      { id: 1, titre: 'A', terminee: false },
+      { id: 2, titre: 'B', terminee: false },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compteur(fixture)).toBe('2 tâches restantes');
+
+    const bouton = (fixture.nativeElement as HTMLElement).querySelector('li button') as HTMLButtonElement;
+    bouton.click();
+    http
+      .expectOne({ method: 'PUT', url: `${API_TACHES}/1/terminer` })
+      .flush({ id: 1, titre: 'A', terminee: true });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(compteur(fixture)).toBe('1 tâche restante');
+  });
+
+  it('met à jour le compteur après « Ajouter »', async () => {
+    const fixture = TestBed.createComponent(ListeTaches);
+    fixture.detectChanges();
+    http.expectOne(API_TACHES).flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compteur(fixture)).toBe('0 tâche restante');
+
+    const racine = fixture.nativeElement as HTMLElement;
+    (racine.querySelector('input') as HTMLInputElement).value = 'Nouvelle';
+    (racine.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    http.expectOne({ method: 'POST', url: API_TACHES }).flush({ id: 3, titre: 'Nouvelle', terminee: false });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(compteur(fixture)).toBe('1 tâche restante');
   });
 });
