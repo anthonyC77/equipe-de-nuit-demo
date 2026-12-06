@@ -1,0 +1,38 @@
+# Filet de sécurité indépendant de l'IA : build + tests sur chaque push et chaque PR.
+# Ne consomme aucun token Claude.
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore src/Backend/App.slnx
+      - run: dotnet build src/Backend/App.slnx -c Release --no-restore -warnaserror
+      - run: dotnet test src/Backend/App.slnx -c Release --no-build
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/Frontend/package-lock.json
+      - run: npm ci
+      - run: npx ng build
+      - run: npm test -- --watch=false

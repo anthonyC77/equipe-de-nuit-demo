@@ -1,0 +1,32 @@
+name: Tâche de nuit
+description: Spec à confier à l'équipe de nuit (ajouter le label « nightly » le soir pour la lancer)
+title: "[nuit] "
+labels: ["spec"]
+body:
+  - type: textarea
+    id: intention
+    attributes:
+      label: Intention (le pourquoi)
+      description: 2-3 phrases sur le problème à résoudre.
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation (testables)
+      placeholder: "- Étant donné…, quand…, alors…"
+    validations:
+      required: true
+  - type: textarea
+    id: contraintes
+    attributes:
+      label: Contraintes et hors périmètre
+  - type: dropdown
+    id: risque
+    attributes:
+      label: Niveau de risque
+      options:
+        - "Faible : 1 nuit"
+        - "Élevé : 2 nuits, plan validé avant le code"
+    validations:
+      required: true

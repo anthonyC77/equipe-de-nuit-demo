@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Angular / Node
+src/Frontend/node_modules/
+src/Frontend/dist/
+src/Frontend/.angular/
+
+# Divers
+.env
+.DS_Store
+.vs/
+.vscode/*
+!.vscode/extensions.json
